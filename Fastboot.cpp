@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2019 The Android Open Source Project
+ * Copyright (C) 2022 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,46 +16,53 @@
 
 #include "Fastboot.h"
 
+using ndk::ScopedAStatus;
+
+namespace aidl {
 namespace android {
 namespace hardware {
 namespace fastboot {
-namespace V1_0 {
-namespace implementation {
 
-// Methods from ::android::hardware::fastboot::V1_0::IFastboot follow.
-Return<void> Fastboot::getPartitionType(const hidl_string& /* partitionName */,
-                                        getPartitionType_cb _hidl_cb) {
-    _hidl_cb(FileSystemType::RAW, {Status::SUCCESS, ""});
-    return Void();
+ScopedAStatus Fastboot::getPartitionType(const std::string& in_partitionName,
+                                         FileSystemType* _aidl_return) {
+    if (in_partitionName.empty()) {
+        return ScopedAStatus::fromExceptionCodeWithMessage(EX_ILLEGAL_ARGUMENT,
+                                                           "Invalid partition name");
+    }
+    *_aidl_return = FileSystemType::RAW;
+    return ScopedAStatus::ok();
 }
 
-Return<void> Fastboot::doOemCommand(const hidl_string& /* oemCmd */, doOemCommand_cb _hidl_cb) {
-    _hidl_cb({Status::FAILURE_UNKNOWN, "Command not supported in default implementation"});
-    return Void();
+ScopedAStatus Fastboot::doOemCommand(const std::string& in_oemCmd, std::string* _aidl_return) {
+    *_aidl_return = "";
+    if (in_oemCmd.empty()) {
+        return ScopedAStatus::fromExceptionCodeWithMessage(EX_ILLEGAL_ARGUMENT, "Invalid command");
+    }
+    return ScopedAStatus::fromExceptionCodeWithMessage(
+            EX_UNSUPPORTED_OPERATION, "Command not supported in default implementation");
 }
 
-Return<void> Fastboot::getVariant(getVariant_cb _hidl_cb) {
-    _hidl_cb("NA", {Status::SUCCESS, ""});
-    return Void();
+ScopedAStatus Fastboot::getVariant(std::string* _aidl_return) {
+    *_aidl_return = "NA";
+    return ScopedAStatus::ok();
 }
 
-Return<void> Fastboot::getOffModeChargeState(getOffModeChargeState_cb _hidl_cb) {
-    _hidl_cb(false, {Status::SUCCESS, ""});
-    return Void();
+ScopedAStatus Fastboot::getOffModeChargeState(bool* _aidl_return) {
+    *_aidl_return = false;
+    return ScopedAStatus::ok();
 }
 
-Return<void> Fastboot::getBatteryVoltageFlashingThreshold(
-        getBatteryVoltageFlashingThreshold_cb _hidl_cb) {
-    _hidl_cb(0, {Status::SUCCESS, ""});
-    return Void();
+ScopedAStatus Fastboot::getBatteryVoltageFlashingThreshold(int32_t* _aidl_return) {
+    *_aidl_return = 0;
+    return ScopedAStatus::ok();
 }
 
-extern "C" IFastboot* HIDL_FETCH_IFastboot(const char* /* name */) {
-    return new Fastboot();
+ScopedAStatus Fastboot::doOemSpecificErase() {
+    return ScopedAStatus::fromExceptionCodeWithMessage(
+            EX_UNSUPPORTED_OPERATION, "Command not supported in default implementation");
 }
 
-}  // namespace implementation
-}  // namespace V1_0
 }  // namespace fastboot
 }  // namespace hardware
 }  // namespace android
+}  // namespace aidl
